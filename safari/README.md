@@ -1,64 +1,51 @@
-# Safari Web Extension (desktop + iOS / iPad)
+# Safari app (macOS and iOS)
 
-This project is a Manifest V3 WebExtension. Safari (macOS and iOS/iPadOS) does **not** load unpacked MV3 folders directly the way Chrome or Firefox do. Apple requires an **Xcode wrapper app** that embeds the extension.
+Shorts Blocker for Safari ships inside the Xcode app in this repository:
 
-You need a Mac with Xcode 14+ (Safari 15.4+ / iOS 15+) to convert and run the extension. This Linux/cloud environment cannot produce signed `.appex` / App Store builds.
+`YouTube Short Blocker/YouTube Short Blocker.xcodeproj`
 
-## Convert the WebExtension (recommended)
+The app’s display name is **Shorts Blocker**. The extension resources (`manifest.json`, `content/`, `icons/`) are copied from the repository root into the extension bundle on every build. Edit those root files, then build again. Do not run `safari-web-extension-converter` over this project; that would replace the signed-ready project with a new template.
 
-On a Mac, from the repository root:
+## Identity
 
-```bash
-# Creates an Xcode project that wraps this extension
-xcrun safari-web-extension-converter . \
-  --project-location ./safari/YouTubeShortBlocker \
-  --app-name "YouTube Short Blocker" \
-  --bundle-identifier com.example.youtube-short-blocker \
-  --swift \
-  --force
-```
+| | |
+|---|---|
+| App bundle ID | `com.diwakarit.shorts-blocker` |
+| Extension bundle ID | `com.diwakarit.shorts-blocker.extension` |
+| Marketing version | Matches `manifest.json` (`1.0.3`) |
 
-Then:
+`ViewController.swift` uses the extension bundle ID to open Safari’s extension settings. If you change the extension ID, change that constant too.
 
-1. Open `safari/YouTubeShortBlocker/YouTube Short Blocker.xcodeproj` in Xcode.
-2. Select your **Team** under Signing & Capabilities for both the app and the extension targets.
-3. Choose a run destination:
-   - **My Mac** — Safari desktop
-   - An **iOS Simulator** or connected **iPhone / iPad** — Safari for iOS/iPadOS
-4. Build and run (⌘R). Xcode installs the containing app; enable the extension in Safari settings.
+## Run from Xcode
 
-### Enable on Safari desktop (macOS)
+1. Open `YouTube Short Blocker/YouTube Short Blocker.xcodeproj`.
+2. Select your Apple Developer **Team** under Signing & Capabilities for the app and the extension, on both iOS and macOS if you ship both.
+3. Run on **My Mac**, an iOS Simulator, or a connected iPhone or iPad.
 
-1. Safari → Settings → **Advanced** → enable **Show features for web developers** (or “Show Develop menu”).
-2. Safari → Settings → **Extensions** → enable **YouTube Short Blocker**.
-3. Allow access to `youtube.com` / `m.youtube.com` when prompted.
-4. Optionally: Develop → **Allow Unsigned Extensions** while developing.
+### Safari on Mac
 
-### Enable on Safari for iOS / iPadOS
+1. Safari → Settings → Extensions → turn on **Shorts Blocker**.
+2. Allow `youtube.com`.
 
-1. Install the containing app (from Xcode onto device/simulator, or TestFlight / App Store later).
-2. Open **Settings → Safari → Extensions** (or Apps → YouTube Short Blocker → Extensions, depending on OS version).
-3. Enable **YouTube Short Blocker** and set permission to **Allow** for YouTube sites.
-4. Open Safari, visit `m.youtube.com` or `youtube.com`, and confirm Shorts rich sections stay hidden.
+The Mac app can also quit and open that settings pane.
 
-## Shared sources
+### Safari on iPhone or iPad
 
-Keep editing the root WebExtension files (`manifest.json`, `content/`, `icons/`). Re-run the converter or copy updated resources into the Xcode project’s extension Resources group when the web sources change.
+1. Install the app from Xcode, TestFlight, or the App Store.
+2. Settings → Safari → Extensions. On iOS 18 and later: Settings → Apps → Safari → Extensions.
+3. Turn on **Shorts Blocker** and allow `youtube.com`.
 
-The converter copies (or references) those files into the Safari extension target. Prefer treating the **repo root** as the source of truth for Chrome / Firefox / Chromium, and regenerate or sync into `safari/YouTubeShortBlocker` after substantive changes.
+## App Store
 
-## App Store / distribution notes
+The project is what you archive. Uploading still needs an Apple Developer Program membership.
 
-- Desktop Safari extensions and iOS Safari Web Extensions ship inside a signed Apple app.
-- You need an Apple Developer Program membership for device installs beyond short development provisioning and for App Store distribution.
-- iOS and macOS can share one WebExtension codebase; Xcode may produce separate app targets or a multiplatform project depending on converter/Xcode version.
+1. In Xcode, select your Team, then Product → Archive.
+2. Distribute to App Store Connect.
+3. In App Store Connect, use the name **Shorts Blocker**. The description can say it works on YouTube and is not affiliated with YouTube or Google.
+4. Privacy policy URL, once this file is on `main`: `https://github.com/abhidiwakar/youtube-short-blocker-extension/blob/main/PRIVACY.md`
+5. Support URL: `https://github.com/abhidiwakar/youtube-short-blocker-extension`
+6. Privacy answers: data not collected, no tracking. The app and extension include `PrivacyInfo.xcprivacy`.
+7. Export compliance: the app uses no non-exempt encryption.
+8. Add screenshots from the device or simulator for every required size, including iPad (the app is universal). In the review notes, say the app’s only job is to turn on the Safari extension, and include the Settings path above.
 
-## What this environment cannot do
-
-| Step | Status here |
-|------|-------------|
-| MV3 sources (`manifest.json`, content scripts) | Done in-repo |
-| `safari-web-extension-converter` / Xcode project | Requires macOS + Xcode |
-| Device signing, Simulator run, App Store upload | Requires your Mac + Apple Developer account |
-
-After conversion on your Mac, commit the generated Xcode project under `safari/YouTubeShortBlocker/` if you want it versioned (optional; generated projects are large and machine-specific signing settings should stay local or use xcconfig).
+The Mac and iOS apps are separate targets. Archive each one you want to sell or give away.

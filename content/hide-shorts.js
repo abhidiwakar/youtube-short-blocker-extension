@@ -1,5 +1,5 @@
 /**
- * YouTube Short Blocker — content script
+ * Shorts Blocker — content script
  *
  * Hides Shorts UI (rich sections, shelves, guide entry, mobile pivot tab)
  * and redirects /shorts/ URLs to the site home on youtube.com / m.youtube.com,

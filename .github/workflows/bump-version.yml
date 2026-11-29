@@ -60,6 +60,19 @@ jobs:
           # Keep a plain VERSION file in sync (handy for scripts / CI).
           (root / "VERSION").write_text(new + "\n", encoding="utf-8")
 
+          # Safari app marketing version must match the extension the store ships.
+          xcproj = root / "YouTube Short Blocker/YouTube Short Blocker.xcodeproj/project.xcproj"
+          if xcproj.exists():
+              project = xcproj.read_text(encoding="utf-8")
+              updated_project = re.sub(
+                  r'"MARKETING_VERSION": "[^"]+"',
+                  f'"MARKETING_VERSION": "{new}"',
+                  project,
+              )
+              if updated_project != project:
+                  xcproj.write_text(updated_project, encoding="utf-8")
+                  print(f"updated {xcproj}")
+
           # Rewrite any vMAJOR.MINOR.PATCH examples in markdown that match the old version.
           old_tag = f"v{old}"
           new_tag = f"v{new}"

@@ -21,6 +21,7 @@ npm-debug.log*
 
 # Safari / Xcode (generated locally on a Mac; optional to commit)
 safari/YouTubeShortBlocker/
+build/
 *.xcuserstate
 **/xcuserdata/
 **/DerivedData/

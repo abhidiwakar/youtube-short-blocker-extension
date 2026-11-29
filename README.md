@@ -1,6 +1,6 @@
-# YouTube Short Blocker
+# Shorts Blocker
 
-Cross-browser extension that hides YouTube Shorts UI on **youtube.com** and **m.youtube.com**, including after client-side (SPA) navigation.
+Cross-browser extension that hides Shorts on **youtube.com** and **m.youtube.com**, including after client-side (SPA) navigation. Not affiliated with YouTube or Google.
 
 **Primary target:** `ytm-rich-section-renderer`  
 **Also hides (desktop Shorts shelves):** `ytd-rich-shelf-renderer[is-shorts]`, `ytd-reel-shelf-renderer`  
@@ -59,33 +59,24 @@ Then load the built `.zip` via `about:addons` → gear → **Install Add-on From
 
 ### Safari (desktop, macOS)
 
-Safari cannot load this folder as an unpacked extension. Convert it on a Mac with Xcode:
+Safari cannot load this folder as an unpacked extension. The containing app is already in the repo:
 
-```bash
-xcrun safari-web-extension-converter . \
-  --project-location ./safari/YouTubeShortBlocker \
-  --app-name "YouTube Short Blocker" \
-  --bundle-identifier com.example.youtube-short-blocker \
-  --swift \
-  --force
-```
-
-1. Open the generated Xcode project.
-2. Set your signing **Team**.
+1. Open `YouTube Short Blocker/YouTube Short Blocker.xcodeproj`.
+2. Set your signing **Team** on the app and the extension.
 3. Run on **My Mac**.
-4. Safari → Settings → **Extensions** → enable **YouTube Short Blocker**.
+4. Safari → Settings → **Extensions** → enable **Shorts Blocker**.
 5. Allow YouTube site access when prompted.
 
-Full notes: [safari/README.md](safari/README.md).
+Building copies `manifest.json`, `content/`, and `icons/` into the extension. Full notes: [safari/README.md](safari/README.md).
 
 ### Safari for iPhone / iPad
 
-1. On a Mac, convert and open the Xcode project as above.
-2. Select an iOS Simulator or a physical device as the run destination and build/run.
-3. On the device/simulator: **Settings → Apps → Safari → Extensions** (wording varies by iOS version) and enable **YouTube Short Blocker**.
+1. Open `YouTube Short Blocker/YouTube Short Blocker.xcodeproj` and select the iOS app scheme.
+2. Select an iOS Simulator or a physical device and run.
+3. On the device: **Settings → Safari → Extensions** (on iOS 18 and later: **Settings → Apps → Safari → Extensions**) and enable **Shorts Blocker**.
 4. Allow it for YouTube, then open Safari to `m.youtube.com` or `youtube.com`.
 
-**Requires your Mac + Xcode + Apple Developer signing.** This repo ships the shared WebExtension sources and conversion instructions; it does not include a pre-built signed `.ipa` / App Store package.
+App Store archive steps, bundle IDs, and the privacy policy URL are in [safari/README.md](safari/README.md). Signing still requires your Apple Developer team; this repo does not contain a certificate or an uploaded build.
 
 ---
 
@@ -112,7 +103,7 @@ Pull requests and `cursor/**` branch pushes still pack zips as **Actions artifac
 2. Open the latest successful run → **Artifacts**.
 3. Download the zip for your browser.
 
-Safari still needs the Xcode conversion path in [safari/README.md](safari/README.md).
+Safari uses the Xcode app in [safari/README.md](safari/README.md). The browser zips do not include it.
 
 Workflows: [`.github/workflows/bump-version.yml`](.github/workflows/bump-version.yml), [`.github/workflows/pack-extension.yml`](.github/workflows/pack-extension.yml).
 
@@ -121,13 +112,15 @@ Workflows: [`.github/workflows/bump-version.yml`](.github/workflows/bump-version
 ## Project layout
 
 ```
-manifest.json          # Manifest V3 (Chrome, Firefox, Safari converter input)
+manifest.json          # Manifest V3 (Chrome, Firefox, and the Safari extension)
 VERSION                # Same semver as manifest.json (kept in sync by CI)
+PRIVACY.md             # Store privacy policy
 content/
   hide-shorts.css      # CSS hide rules
   hide-shorts.js       # MutationObserver + SPA navigation hooks
 icons/                 # Extension icons
-safari/README.md       # Safari desktop + iOS/iPad packaging path
+YouTube Short Blocker/ # Safari containing app (Xcode)
+safari/README.md       # How to sign and submit the Safari app
 .github/workflows/     # Version bump + CI packaging
 ```
 
@@ -136,7 +129,7 @@ safari/README.md       # Safari desktop + iOS/iPad packaging path
 ## Development
 
 - Edit `content/hide-shorts.js` / `content/hide-shorts.css`, then reload the extension in the browser.
-- After changing web sources, re-convert or sync into the Safari Xcode project (see [safari/README.md](safari/README.md)).
+- A Safari build copies the root web sources into the extension. See [safari/README.md](safari/README.md).
 - Keep permissions limited to the YouTube hosts listed in `manifest.json`.
 
 ## License

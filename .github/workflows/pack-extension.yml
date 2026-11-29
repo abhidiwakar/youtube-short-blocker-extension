@@ -54,7 +54,7 @@ jobs:
           VERSION=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Packaging YouTube Short Blocker v${VERSION}"
+          echo "Packaging Shorts Blocker v${VERSION}"
 
       - name: Stage package contents
         run: |
